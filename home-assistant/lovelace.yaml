@@ -1,0 +1,29 @@
+# Home Assistant Lovelace Card Configuration
+
+# Requirements:
+# - custom:mini-graph-card (https://github.com/kalkih/mini-graph-card)
+
+type: vertical-stack
+cards:
+  - type: horizontal-stack
+    cards:
+      - type: 'custom:mini-graph-card'
+        name: "Water Flow"
+        icon: 'mdi:water-outline'
+        entities:
+          - entity: sensor.water_use_rate
+        hours_to_show: 0.5
+        lower_bound: 0
+        points_per_hour: 800
+        line_width: 1
+        height: 100
+        show:
+          labels: true
+      - type: glance
+        entities:
+          - entity: sensor.daily_water
+            name: "Water Today"
+            icon: 'mdi:water-outline'
+          - entity: sensor.flow_rate
+            name: "Meter Ticks"
+            icon: 'mdi:speedometer'

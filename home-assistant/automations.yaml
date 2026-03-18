@@ -1,0 +1,42 @@
+# Home Assistant Automations
+
+- id: 'water_meter_10s_counter'
+  alias: "Water Meter: Ten Second Counter"
+  description: "Updates water use rate every 10 seconds"
+  trigger:
+    - platform: time_pattern
+      seconds: "/10"
+  condition: []
+  action:
+    - service: input_number.set_value
+      data:
+        value: >-
+          {% set current_water_reading = states('sensor.water_use') | float %}
+          {% set previous_reading = states('input_number.water_meter_last_minute') | float %}
+          {% set diff = current_water_reading - previous_reading %}
+          {% if diff > 0 and diff < 20 %}
+            {{ diff }}
+          {% else %}
+            {{ 0 }}
+          {% endif %}
+      target:
+        entity_id: input_number.last_minute_liters_per_minute
+    - service: input_number.set_value
+      data:
+        value: "{{ states('sensor.water_use') | float }}"
+      target:
+        entity_id: input_number.water_meter_last_minute
+
+- id: 'water_left_running_alert'
+  alias: "Water Meter: Water Left Running"
+  description: "Notify if water is continuously flowing for several minutes"
+  trigger:
+    - platform: numeric_state
+      entity_id: input_number.last_minute_liters_per_minute
+      above: 0
+      for: "00:05:00"
+  condition: []
+  action:
+    - service: notify.notify # Change to your preferred notification service
+      data:
+        message: "{{ now().strftime('%H:%M') }} Water is still running!"

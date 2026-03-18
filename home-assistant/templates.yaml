@@ -1,0 +1,49 @@
+# Home Assistant Configuration Snippets
+
+# Sensor configuration (Legacy format as per PDF)
+sensor:
+  - platform: template
+    sensors:
+      water_meter:
+        friendly_name: "Water meter"
+        unit_of_measurement: "ticks"
+        value_template: >-
+          {{ states('sensor.flow_rate') | int }}
+
+      water_use:
+        friendly_name: "Water use"
+        unit_of_measurement: "L"
+        value_template: >-
+          {% set liters = (states('sensor.water_meter') | float / 20) | round(1) %}
+          {% if liters > 0 %}
+            {{ liters }}
+          {% endif %}
+
+      water_use_rate:
+        friendly_name: "Water flow"
+        unit_of_measurement: "L/min"
+        value_template: "{{ (states('input_number.last_minute_liters_per_minute') | float * 6) | round(2) }}"
+
+# Input numbers for tracking
+input_number:
+  water_meter_last_minute:
+    name: 'Water Meter Last Minute'
+    min: 0
+    max: 1000000
+  last_minute_liters_per_minute:
+    name: 'Water Flow Rate'
+    min: 0
+    max: 20
+
+# Utility meter for daily tracking
+utility_meter:
+  daily_water:
+    name: Daily Water
+    source: sensor.water_use
+    cycle: daily
+
+# File notification for logging history
+notify:
+  - name: Water History
+    platform: file
+    filename: history/water.txt
